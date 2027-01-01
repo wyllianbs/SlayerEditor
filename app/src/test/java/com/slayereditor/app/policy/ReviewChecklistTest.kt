@@ -38,8 +38,7 @@ class ReviewChecklistTest {
 
     @Test
     fun theSmokeChecksTheChecklistNamesAreRun() {
-        assumeTrue("no tools/ here (it is not in git)", Sources.tools.isDirectory)
-        val script = File(Sources.tools, "smoke/run-matrix.sh").readText()
+        val script = File(Sources.project, "tools/smoke/run-matrix.sh").readText()
         val named = Regex("""(?<![A-Z-])(S-[A-Z]+(?:-[A-Z]+)?)\b""").findAll(checklist).map { it.groupValues[1] }.toSet()
         val unknown = named.filter { it !in script }
         assertTrue("smoke checks named in the checklist but not run by the script: $unknown", unknown.isEmpty())

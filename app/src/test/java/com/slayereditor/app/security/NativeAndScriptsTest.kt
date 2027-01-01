@@ -137,8 +137,7 @@ class NativeAndScriptsTest {
         // Android 8.0 x86_64 blocks legacy syscalls glibc uses (readlink...): apt failed with
         // "realpath (38: Function not implemented)". tools/proot rebuilds proot with the fix;
         // a binary replaced by a stock one would bring the failure back.
-        assumeTrue("no tools/ here (it is not in git)", Sources.tools.isDirectory)
-        val patch = File(Sources.tools, "proot/slayer-android8-x86_64.patch").readText()
+        val patch = File(Sources.project, "tools/proot/slayer-android8-x86_64.patch").readText()
         for (call in listOf("PR_readlink", "PR_alarm", "PR_epoll_create", "PR_inotify_init", "PR_creat", "PR_mknod", "PR_eventfd", "PR_signalfd", "PR_futimesat")) {
             assertTrue("the patch lost $call", "case $call:" in patch)
         }
@@ -146,7 +145,7 @@ class NativeAndScriptsTest {
         assertTrue("alarm's exit-stage result", "alarm_old_value" in patch && "src/syscall/exit.c" in patch)
         // Reproducible and hardened: a fixed commit, not a movable tag; FORTIFY, canaries and
         // full RELRO for proot, none of it for the freestanding loader.
-        val build = File(Sources.tools, "proot/build.sh").readText()
+        val build = File(Sources.project, "tools/proot/build.sh").readText()
         assertTrue("pin proot by commit", Regex("""PROOT_COMMIT=[0-9a-f]{40}""").containsMatchIn(build) && "checkout -q \"\$PROOT_COMMIT\"" in build)
         for (flag in listOf("-D_FORTIFY_SOURCE=2", "-fstack-protector-strong", "-Wl,-z,relro", "-Wl,-z,now", "LOADER_CFLAGS=\"-fno-stack-protector -U_FORTIFY_SOURCE\"")) {
             assertTrue("build.sh lost $flag", flag in build)
@@ -160,7 +159,7 @@ class NativeAndScriptsTest {
         for (step in listOf("[ \"\$abi\" != x86_64 ] || git -C \"\$src\" apply \"\$HERE/slayer-android8-x86_64.patch\"", "TALLOC_SHA256=", "build x86_64 ", "build arm64-v8a ")) {
             assertTrue("build.sh lost $step", step in build)
         }
-        val sums = File(Sources.tools, "proot/SHA256SUMS").readLines().filter { it.isNotBlank() }
+        val sums = File(Sources.project, "tools/proot/SHA256SUMS").readLines().filter { it.isNotBlank() }
             .associate { it.substringAfter("  ") to it.substringBefore("  ") }
         val digest = { f: File -> java.security.MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) } }
         for (name in listOf("arm64-v8a", "x86_64").flatMap { listOf("$it/libproot.so", "$it/libproot_loader.so") }) {
@@ -171,9 +170,7 @@ class NativeAndScriptsTest {
     @Test
     fun theShellScriptsAreValidBash() {
         assumeTrue("needs bash", Shell.bash != null)
-        val shipped = listOf("install_compilers.sh", "slayer_guard.sh").map { File(Sources.assets, it) }
-        val ours = listOf("build-legacy-xterm.sh", "proot/build.sh", "smoke/run-matrix.sh", "smoke/probe.sh").map { File(Sources.tools, it) }
-        for (script in if (Sources.tools.isDirectory) shipped + ours else shipped) {
+        for (script in listOf(File(Sources.assets, "install_compilers.sh"), File(Sources.assets, "slayer_guard.sh"), File(Sources.project, "tools/build-legacy-xterm.sh"), File(Sources.project, "tools/proot/build.sh"), File(Sources.project, "tools/smoke/run-matrix.sh"), File(Sources.project, "tools/smoke/probe.sh"))) {
             val r = Shell.run(listOf(Shell.bash!!, "-n", script.path))
             assertEquals("${script.name}: ${r.out}", 0, r.exit)
         }

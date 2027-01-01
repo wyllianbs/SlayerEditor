@@ -62,8 +62,7 @@ class Android8AndKeyboardLockTest {
         // .105 abort on Android 8's kernel 3.18 when a program forks (fixed in .106, tested
         // there), and the stock x86_64 one cannot run apt there. A changed binary must be tested on Android 8 (arm64 and x86_64), then its
         // sum updated in tools/native-libs.sha256.
-        assumeTrue("no tools/ here (it is not in git)", Sources.tools.isDirectory)
-        val listed = File(Sources.tools, "native-libs.sha256").readLines()
+        val listed = File(Sources.project, "tools/native-libs.sha256").readLines()
             .filter { it.isNotBlank() && !it.startsWith("#") }
             .associate { it.substringAfter("  ") to it.substringBefore("  ") }
         val jni = File(Sources.main, "jniLibs")
@@ -81,11 +80,9 @@ class Android8AndKeyboardLockTest {
     fun theTerminalPageUsesNothingNewerThanItsLegacyTarget() {
         // The *.legacy.min.js copies are built for Chrome 69 (tools/build-legacy-xterm.sh);
         // the page's own code must not need more than that either.
-        if (Sources.tools.isDirectory) { // not in git
-            val target = Regex("""TARGET=chrome(\d+)""").find(File(Sources.tools, "build-legacy-xterm.sh").readText())
-                ?.groupValues?.get(1)?.toInt()
-            assertTrue("legacy target $target", target != null && target <= 69)
-        }
+        val target = Regex("""TARGET=chrome(\d+)""").find(File(Sources.project, "tools/build-legacy-xterm.sh").readText())
+            ?.groupValues?.get(1)?.toInt()
+        assertTrue("legacy target $target", target != null && target <= 69)
         val newer = mapOf(
             "replaceAll(" to "String.replaceAll (Chrome 85)",
             "matchAll(" to "String.matchAll (Chrome 73)",

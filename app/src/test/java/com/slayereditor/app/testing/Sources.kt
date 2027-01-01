@@ -11,8 +11,6 @@ object Sources {
     val project: File = checkNotNull(module.parentFile) { "the app module has no parent folder" }
     val main = File(module, "src/main")
     val assets = File(main, "assets")
-    /** Maintenance scripts (PRoot build, emulator tests), kept out of the repository. */
-    val tools = File(project, "tools")
     private val kotlinRoot = File(main, "java")
 
     fun file(path: String): File = File(module, path).also { require(it.isFile) { "missing $path" } }
