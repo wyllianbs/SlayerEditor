@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- The app supports Android 8 (minSdk 26). A call that does not exist there crashes
+         those devices; fatal, it stops every release build (lintVitalRelease runs as part
+         of bundleRelease/assembleRelease). See Android8AndKeyboardLockTest. -->
+    <issue id="NewApi" severity="fatal" />
+</lint>

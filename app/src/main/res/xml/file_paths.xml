@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Project files live inside the Debian rootfs (default /root/SlayerEditor).
+         Nothing is shared unless the user picks Share on a file. -->
+    <files-path name="linux_files" path="linux/debian-rootfs/" />
+    <!-- Folders shared from Project Files are zipped here first. -->
+    <cache-path name="shared_zips" path="shared/" />
+</paths>

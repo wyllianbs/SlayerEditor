@@ -1,0 +1,168 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.2.10'
+}
+
+// Release signing credentials live outside git; without them (e.g. a fresh
+// clone) the project still builds, only the release APK is left unsigned.
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+// Passwords may be left empty and typed in Android Studio's "Generate Signed
+// Bundle" wizard instead, which injects its own signing config, or come from the
+// environment (SLAYER_STORE_PASSWORD / SLAYER_KEY_PASSWORD) so they never sit on a
+// command line or in the shell history.
+['storePassword': 'SLAYER_STORE_PASSWORD', 'keyPassword': 'SLAYER_KEY_PASSWORD'].each { key, env ->
+    if (!keystoreProperties[key] && System.getenv(env)) keystoreProperties[key] = System.getenv(env)
+}
+if (!keystoreProperties['keyPassword'] && keystoreProperties['storePassword']) {
+    keystoreProperties['keyPassword'] = keystoreProperties['storePassword']
+}
+def hasReleaseKeystore = keystoreProperties['storeFile'] && keystoreProperties['storePassword']
+
+android {
+    namespace = "com.slayereditor.app"
+    compileSdk = 37
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile = file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId = "com.slayereditor.app"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 64
+        versionName = "5.0.3"
+
+        ndk {
+            // Only the ABIs proot is shipped for (src/main/jniLibs): on 32-bit devices the
+            // Linux environment cannot run, so Play must not offer the app to them.
+            abiFilters "arm64-v8a", "x86_64"
+        }
+
+        externalNativeBuild {
+            cmake {
+                cppFlags ""
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
+    buildTypes {
+        release {
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.release
+            }
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    // The UI language can be changed inside the app (Settings), so every
+    // language must ship in the APK: no per-language splits in the App Bundle.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    testOptions {
+        unitTests {
+            // The view model and Linux-environment tests run the real code against a fake
+            // Context: framework calls it makes on the way (Log, SystemClock...) return
+            // defaults instead of failing with "Method ... not mocked".
+            returnDefaultValues = true
+            all {
+                // Mockito's inline mock maker attaches its agent while the tests run.
+                // The agent is added to the boot class path, which turns off the JVM's class
+                // data sharing anyway; -Xshare:off says so up front instead of a warning.
+                // Some tests load the terminal's native library (TerminalManager).
+                jvmArgs '-XX:+EnableDynamicAgentLoading', '-Xshare:off', '--enable-native-access=ALL-UNNAMED'
+            }
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.core:core-ktx:1.19.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
+    implementation 'androidx.activity:activity-compose:1.12.4'
+    implementation platform('androidx.compose:compose-bom:2026.09.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.datastore:datastore-preferences:1.2.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation 'org.apache.commons:commons-compress:1.27.1'
+    implementation 'org.tukaani:xz:1.10'
+    implementation 'com.google.android.play:review-ktx:2.0.2'
+
+    testImplementation 'junit:junit:4.13.2'
+    // Real org.json for JVM unit tests (the Android stub throws); used by the LSP client tests.
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2'
+    // Fake Context/Application/WebView for the engine and view model tests.
+    testImplementation 'org.mockito:mockito-core:5.23.0'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+}
+
+// Every release build (the Play bundle or a release APK) runs the unit tests first:
+// the security, performance and regression checks must pass before anything ships.
+// AGP 9 only creates unit tests for the debug variant; the code under test is the same.
+tasks.configureEach { task ->
+    if (task.name == 'bundleRelease' || task.name == 'assembleRelease') {
+        task.dependsOn('testDebugUnitTest')
+    }
+}
+
+// TranslationsTest reads the strings.xml files directly, so a change to any of
+// them must re-run the unit tests instead of reusing a cached result.
+tasks.withType(Test).configureEach {
+    inputs.dir("src/main/res").withPathSensitivity(PathSensitivity.RELATIVE)
+}

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="xterm.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1117; }
+  #terminal { position: relative; width: 100%; height: 100%; }
+  /* One xterm per terminal tab. Hidden tabs stay laid out (visibility, not
+     display:none) so they keep correct dimensions and can be fitted. */
+  /* All touch gestures are handled in JS: no native pan of .xterm-viewport and
+     no long-press text selection/callout, which would hijack a held drag. */
+  #terminal, #terminal * {
+    touch-action: none;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .term { position: absolute; top: 0; left: 0; right: 0; bottom: 0; visibility: hidden; overflow: hidden; }
+  .xterm-screen { will-change: transform; }
+  .term.active { visibility: visible; }
+  .xterm { padding: 4px; }
+  #mobile-input {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    opacity: 0.01;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: transparent;
+    caret-color: transparent;
+    font-size: 16px;
+    z-index: 9999;
+    -webkit-text-size-adjust: none;
+    autocomplete: off;
+    autocorrect: off;
+    autocapitalize: off;
+    spellcheck: false;
+  }
+</style>
+</head>
+<body>
+<div id="terminal"></div>
+<input id="mobile-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+<script>
+// xterm.js 5.5 uses the ?. and ?? syntax, which WebViews before Chrome 80 cannot
+// parse (a stock Android 8 that never updated its WebView): those load the
+// *.legacy.min.js copies, transpiled by tools/build-legacy-xterm.sh, plus the few
+// functions they lack. Up-to-date WebViews load the original files, unchanged.
+// document.write keeps the scripts synchronous and in order, as plain tags were.
+(function () {
+  var modern = true;
+  try { new Function('var a = {}; return a?.b ?? 1;'); } catch (e) { modern = false; }
+  if (!modern) {
+    if (typeof globalThis === 'undefined') window.globalThis = window;
+    if (!Element.prototype.replaceChildren) {
+      var replaceChildren = function () {
+        while (this.lastChild) this.removeChild(this.lastChild);
+        this.append.apply(this, arguments);
+      };
+      Element.prototype.replaceChildren = replaceChildren;
+      Document.prototype.replaceChildren = replaceChildren;
+      DocumentFragment.prototype.replaceChildren = replaceChildren;
+    }
+    if (typeof queueMicrotask !== 'function') {
+      window.queueMicrotask = function (callback) {
+        Promise.resolve().then(callback).catch(function (e) { setTimeout(function () { throw e; }); });
+      };
+    }
+  }
+  var suffix = modern ? '.min.js' : '.legacy.min.js';
+  ['xterm', 'addon-fit', 'addon-web-links', 'addon-webgl'].forEach(function (name) {
+    document.write('<script src="' + name + suffix + '"><\/script>');
+  });
+})();
+</script>
+<script>
+// Neither copy loaded (a WebView older still): say how to fix it instead of
+// leaving a black panel.
+if (typeof Terminal === 'undefined') {
+  (function () {
+    var lang = (navigator.language || 'en').toLowerCase();
+    var texts = {
+      pt: ['O terminal precisa de uma versão mais nova do WebView.', 'Atualize o "Android System WebView" (ou o Chrome) na Google Play e abra o app de novo.', 'Abrir na Google Play'],
+      es: ['El terminal necesita una versión más nueva de WebView.', 'Actualiza "Android System WebView" (o Chrome) en Google Play y vuelve a abrir la app.', 'Abrir en Google Play'],
+      fr: ['Le terminal a besoin d’une version plus récente de WebView.', 'Mettez à jour « Android System WebView » (ou Chrome) sur Google Play, puis rouvrez l’app.', 'Ouvrir Google Play'],
+      de: ['Das Terminal braucht eine neuere WebView-Version.', 'Aktualisiere „Android System WebView“ (oder Chrome) bei Google Play und öffne die App erneut.', 'In Google Play öffnen'],
+      ja: ['ターミナルには新しいバージョンの WebView が必要です。', 'Google Play で「Android System WebView」（または Chrome）を更新し、アプリを開き直してください。', 'Google Play を開く'],
+      zh: ['终端需要更新版本的 WebView。', '请在 Google Play 中更新“Android System WebView”（或 Chrome），然后重新打开应用。', '在 Google Play 中打开'],
+      en: ['The terminal needs a newer WebView.', 'Update "Android System WebView" (or Chrome) on Google Play, then open the app again.', 'Open Google Play']
+    };
+    var t = texts[lang.slice(0, 2)] || texts.en;
+    var box = document.createElement('div');
+    box.setAttribute('style', 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:10000;display:flex;flex-direction:column;' +
+      'align-items:center;justify-content:center;padding:16px;text-align:center;color:#d3d7cf;' +
+      'font-family:sans-serif;font-size:14px;line-height:1.4;touch-action:auto;');
+    var title = document.createElement('div');
+    title.textContent = t[0];
+    title.setAttribute('style', 'font-weight:bold;margin-bottom:6px;');
+    var body = document.createElement('div');
+    body.textContent = t[1];
+    var button = document.createElement('button');
+    button.textContent = t[2];
+    button.setAttribute('style', 'margin-top:12px;padding:8px 16px;border:0;border-radius:8px;background:#58a6ff;color:#0d1117;font-size:14px;');
+    button.onclick = function () {
+      if (window.TerminalBridge) window.TerminalBridge.openLink('https://play.google.com/store/apps/details?id=com.google.android.webview');
+    };
+    box.appendChild(title);
+    box.appendChild(body);
+    box.appendChild(button);
+    // On the body, outside #terminal: its touch handlers must not swallow the button's tap.
+    document.body.appendChild(box);
+  })();
+}
+</script>
+<script>
+var bridge = window.TerminalBridge;
+var container = document.getElementById('terminal');
+
+// Settings shared by every tab's terminal; new tabs start with the current ones.
+var currentTheme = {
+  background: '#0d1117', foreground: '#d3d7cf', cursor: '#58a6ff', cursorAccent: '#0d1117',
+  selectionBackground: 'rgba(88,166,255,0.3)',
+  black: '#000000', red: '#cc0000', green: '#4e9a06', yellow: '#c4a000',
+  blue: '#3465a4', magenta: '#75507b', cyan: '#06989a', white: '#d3d7cf',
+  brightBlack: '#555753', brightRed: '#ef2929', brightGreen: '#8ae234', brightYellow: '#fce94f',
+  brightBlue: '#729fcf', brightMagenta: '#ad7fa8', brightCyan: '#34e2e2', brightWhite: '#eeeeec'
+};
+var currentFontSize = 13;
+// Cursor: 'forced' blinks always, 'native' blinks while the terminal has focus
+// (reported by the app via setFocused), 'none' hides it. The blink is driven here
+// rather than by xterm, whose own focus is not the terminal panel's focus.
+var blinkMode = 'native';
+var termFocused = false;
+var cursorTimer = null;
+var appVisible = true;  // false while the app is in the background (setAppVisible)
+// Screen keyboard locked: never focus editable elements, so no IME/toolbar opens.
+var inputLocked = false;
+
+var terms = {};      // session id -> { term, fit, el }
+var activeId = null;
+
+function active() { return activeId !== null ? terms[activeId] : null; }
+
+function makeTerm(id) {
+  if (terms[id]) return terms[id];
+  var el = document.createElement('div');
+  el.className = 'term';
+  container.appendChild(el);
+  var term = new Terminal({
+    theme: themeFor(cursorShown),
+    cursorInactiveStyle: blinkMode === 'none' ? 'none' : 'block',
+    fontSize: currentFontSize,
+    fontFamily: 'monospace',
+    cursorBlink: false,
+    cursorStyle: 'block',
+    scrollback: 5000,
+    allowProposedApi: true,
+    disableStdin: false
+  });
+  var fit = new FitAddon.FitAddon();
+  term.loadAddon(fit);
+  // Links open in the system browser; the WebView itself never navigates away.
+  term.loadAddon(new WebLinksAddon.WebLinksAddon(function (e, uri) { if (bridge) bridge.openLink(uri); }));
+  term.open(el);
+  // GPU renderer: the default DOM renderer rebuilds every visible row on each
+  // scrolled line, which makes finger scrolling stutter on phones. Falls back
+  // to the DOM renderer if WebGL is unavailable or its context is lost.
+  try {
+    var webgl = new WebglAddon.WebglAddon();
+    webgl.onContextLoss(function () { webgl.dispose(); });
+    term.loadAddon(webgl);
+  } catch (e) {}
+  // xterm.js native onData — works for physical keyboards
+  term.onData(function (data) { if (bridge) bridge.onInput(id, data); });
+  term.onResize(function (size) { if (bridge) bridge.onResize(id, size.cols, size.rows); });
+  terms[id] = { term: term, fit: fit, el: el };
+  fitTerm(terms[id]);
+  // xterm sets its width when it draws, which can be after the fit (a page made again as
+  // the app comes back from the background): the margin follows the width it ends up with.
+  var screen = el.querySelector('.xterm-screen');
+  if (screen && typeof ResizeObserver === 'function') {
+    new ResizeObserver(function () { if (terms[id]) centerTerm(terms[id]); }).observe(screen);
+  }
+  applyInputLock(terms[id]);
+  ensureCursor(terms[id]);
+  return terms[id];
+}
+
+// xterm draws the cursor only after it is "initialized", which normally happens
+// when its textarea gets focus or a key. With the screen keyboard locked neither
+// happens (physical keys go straight to the PTY), so initialize it ourselves.
+// Uses xterm's internal _showCursor (xterm 5.5.0 is bundled, not updated remotely).
+function ensureCursor(t) {
+  var core = t.term._core;
+  if (core && typeof core._showCursor === 'function') core._showCursor();
+}
+
+function removeTerm(id) {
+  var t = terms[id];
+  if (!t) return;
+  t.term.dispose();
+  t.el.remove();
+  delete terms[id];
+  if (activeId === id) activeId = null;
+}
+
+// Makes the page's terminals match the app's tabs and shows the active one.
+function syncTabs(ids, activeTab) {
+  Object.keys(terms).forEach(function (k) {
+    var id = Number(k);
+    if (ids.indexOf(id) < 0) removeTerm(id);
+  });
+  ids.forEach(function (id) { makeTerm(id); });
+  showTerm(activeTab);
+}
+
+function showTerm(id) {
+  var t = makeTerm(id);
+  Object.keys(terms).forEach(function (k) {
+    terms[k].el.classList.toggle('active', Number(k) === id);
+  });
+  activeId = id;
+  applyCursor();
+  fitTerm(t);
+  // Always report the size: a tab's PTY may still have the default 80x24.
+  if (bridge) bridge.onResize(id, t.term.cols, t.term.rows);
+  if (!inputLocked) t.term.focus();
+}
+
+// The terminal holds whole columns only, so the width left over (up to one
+// character) used to pile up on the right. Split it evenly so both margins match.
+function fitTerm(t) {
+  t.fit.fit();
+  centerTerm(t);
+}
+
+function centerTerm(t) {
+  var xt = t.el.querySelector('.xterm');
+  var screen = t.el.querySelector('.xterm-screen');
+  if (!xt || !screen) return;
+  var cs = getComputedStyle(xt);
+  var inner = xt.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  var extra = Math.max(0, inner - screen.offsetWidth);
+  screen.style.marginLeft = Math.floor(extra / 2) + 'px';
+}
+
+function fitAll() {
+  Object.keys(terms).forEach(function (k) { fitTerm(terms[k]); });
+}
+
+window.addEventListener('resize', fitAll);
+
+// Mobile input handling via hidden input field (always goes to the active tab)
+var mobileInput = document.getElementById('mobile-input');
+var composing = false;
+
+function sendInput(data) {
+  if (bridge && activeId !== null) bridge.onInput(activeId, data);
+}
+
+mobileInput.addEventListener('compositionstart', function() {
+  composing = true;
+});
+
+mobileInput.addEventListener('compositionend', function(e) {
+  composing = false;
+  if (e.data) sendInput(e.data);
+  mobileInput.value = '';
+});
+
+mobileInput.addEventListener('input', function(e) {
+  if (composing) return;
+  if (e.inputType === 'deleteContentBackward') {
+    sendInput('\x7f');
+  } else if (e.data) {
+    sendInput(e.data);
+  }
+  mobileInput.value = '';
+});
+
+mobileInput.addEventListener('keydown', function(e) {
+  switch (e.key) {
+    case 'Enter': sendInput('\r'); break;
+    case 'Tab': e.preventDefault(); sendInput('\t'); break;
+    case 'ArrowUp': sendInput('\x1b[A'); break;
+    case 'ArrowDown': sendInput('\x1b[B'); break;
+    case 'ArrowRight': sendInput('\x1b[C'); break;
+    case 'ArrowLeft': sendInput('\x1b[D'); break;
+    case 'Escape': sendInput('\x1b'); break;
+  }
+});
+
+// Touch handling: a short tap focuses (opens keyboard); a vertical drag
+// pans the scrollback, matching the editor's finger-scroll behavior.
+// Drags follow the finger 1:1 and a release with speed keeps gliding with
+// decaying momentum (like a native list); touching again stops the glide.
+// Two fingers pinch the font size (like the editor). A long press selects the
+// word under the finger, dragging then extends the selection, and lifting the
+// finger copies it.
+(function () {
+  var startX = 0, startY = 0, startT = 0;
+  var lastY = 0, accum = 0, moved = false;
+  var samples = [];       // recent {y, t} for release velocity
+  var flingId = 0, velocity = 0, lastFrame = 0;
+  var TAP_SLOP = 8;       // px of movement still counted as a tap
+  var TAP_TIME = 300;     // ms under which a still touch is a tap
+  var FRICTION = 0.0035;  // per-ms exponential decay of fling speed
+  var MIN_FLING = 0.05;   // px/ms below which a release does not glide
+  var LONG_PRESS = 450;   // ms a still finger needs to start a selection
+  var MIN_FONT = 8, MAX_FONT = 32; // same range as the font size setting
+
+  // Pinch: active from the second finger until every finger is up.
+  var pinching = false, pinchDist0 = 0, pinchFont0 = 13;
+  // Selection: started by a long press, extended while the finger drags.
+  var pressTimer = 0, selecting = false;
+  var anchorStart = 0, anchorEnd = 0; // the long-pressed word, as buffer offsets
+  var lastEdgeScroll = 0;
+
+  function screenOf(a) { return a && a.el.querySelector('.xterm-screen'); }
+
+  function touchDist(e) {
+    var a = e.touches[0], b = e.touches[1];
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  }
+
+  function cancelPress() {
+    if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = 0;
+  }
+
+  // The buffer cell under a point, as {col, row} (row counts from the top of the
+  // scrollback), clamped to the screen.
+  function cellAt(a, x, y) {
+    var s = screenOf(a);
+    var r = s.getBoundingClientRect();
+    var cw = r.width / a.term.cols, ch = r.height / a.term.rows;
+    var col = Math.min(a.term.cols - 1, Math.max(0, Math.floor((x - r.left) / cw)));
+    var row = Math.min(a.term.rows - 1, Math.max(0, Math.floor((y - r.top) / ch)));
+    return { col: col, row: row + a.term.buffer.active.viewportY };
+  }
+
+  // The word (run of non-blank characters) around a cell, as buffer offsets.
+  function wordAt(a, cell) {
+    var cols = a.term.cols;
+    var line = a.term.buffer.active.getLine(cell.row);
+    var text = line ? line.translateToString(false) : '';
+    var s = cell.col, e = cell.col;
+    if (text.charAt(cell.col).trim()) {
+      while (s > 0 && text.charAt(s - 1).trim()) s--;
+      while (e < cols - 1 && text.charAt(e + 1).trim()) e++;
+    }
+    return [cell.row * cols + s, cell.row * cols + e];
+  }
+
+  function selectOffsets(a, from, to) {
+    var cols = a.term.cols;
+    a.term.select(from % cols, Math.floor(from / cols), to - from + 1);
+  }
+
+  function startSelection(x, y) {
+    var a = active();
+    pressTimer = 0;
+    if (!a) return;
+    stopFling();
+    settle();
+    selecting = true;
+    moved = true; // not a tap
+    var w = wordAt(a, cellAt(a, x, y));
+    anchorStart = w[0];
+    anchorEnd = w[1];
+    selectOffsets(a, anchorStart, anchorEnd);
+    if (bridge && bridge.haptic) bridge.haptic();
+  }
+
+  // Extends the selection from the long-pressed word to the finger, scrolling
+  // when the finger sits at the top or bottom edge.
+  function extendSelection(x, y) {
+    var a = active();
+    if (!a) return;
+    var r = screenOf(a).getBoundingClientRect();
+    var ch = r.height / a.term.rows;
+    var now = Date.now();
+    if (now - lastEdgeScroll > 60) {
+      if (y < r.top + ch / 2) { a.term.scrollLines(-1); lastEdgeScroll = now; }
+      else if (y > r.bottom - ch / 2) { a.term.scrollLines(1); lastEdgeScroll = now; }
+    }
+    var c = cellAt(a, x, y);
+    var off = c.row * a.term.cols + c.col;
+    selectOffsets(a, Math.min(anchorStart, off), Math.max(anchorEnd, off));
+  }
+
+  function finishSelection() {
+    selecting = false;
+    var a = active();
+    var text = a ? a.term.getSelection() : '';
+    if (text && bridge && bridge.copySelection) bridge.copySelection(text);
+  }
+
+  function cellHeight(a) {
+    var rows = (a && a.term.rows) || 24;
+    var s = screenOf(a);
+    var h = (s && s.clientHeight) || container.clientHeight || 1;
+    return Math.max(h / rows, 1);
+  }
+
+  // xterm only scrolls by whole lines, so the leftover fraction of a line is
+  // shown by shifting the rendered screen: the text tracks the finger pixel by
+  // pixel instead of jumping a line at a time.
+  function applyOffset(a) {
+    var s = screenOf(a);
+    if (s) s.style.transform = accum ? 'translateY(' + accum + 'px)' : '';
+  }
+
+  // Dragging finger DOWN (dy > 0) reveals earlier content -> scroll up.
+  // Returns false once the top or bottom of the scrollback is reached.
+  function pan(dy) {
+    var a = active();
+    if (!a) return false;
+    var buf = a.term.buffer.active;
+    var ch = cellHeight(a);
+    accum += dy;
+    var lines = Math.trunc(accum / ch);
+    if (lines) {
+      var before = buf.viewportY;
+      a.term.scrollLines(-lines);
+      var done = before - buf.viewportY; // lines actually scrolled (+ = up)
+      accum -= done * ch;
+    }
+    // At an edge the leftover cannot be shown (nothing to reveal): clamp it.
+    var atTop = buf.viewportY <= 0, atBottom = buf.viewportY >= buf.baseY;
+    var blocked = (accum > 0 && atTop) || (accum < 0 && atBottom);
+    if (blocked) accum = 0;
+    if (Math.abs(accum) >= ch) accum = accum % ch;
+    applyOffset(a);
+    return !blocked;
+  }
+
+  // Ends a drag/glide on a whole line: rounds the leftover to the nearest line.
+  function settle() {
+    var a = active();
+    if (!a) return;
+    var ch = cellHeight(a);
+    if (Math.abs(accum) > ch / 2) a.term.scrollLines(accum > 0 ? -1 : 1);
+    accum = 0;
+    applyOffset(a);
+  }
+
+  function stopFling() {
+    if (flingId) cancelAnimationFrame(flingId);
+    flingId = 0;
+    velocity = 0;
+  }
+
+  function flingStep(now) {
+    var dt = Math.min(now - lastFrame, 64);
+    lastFrame = now;
+    velocity *= Math.exp(-FRICTION * dt);
+    if (Math.abs(velocity) < MIN_FLING / 2 || !pan(velocity * dt)) { stopFling(); settle(); return; }
+    flingId = requestAnimationFrame(flingStep);
+  }
+
+  // Capture phase so xterm's own touch handling never competes with ours.
+  container.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 2) {
+      // Second finger: a pinch, whatever the first finger was doing.
+      cancelPress();
+      stopFling();
+      settle();
+      if (selecting) { selecting = false; var s = active(); if (s) s.term.clearSelection(); }
+      pinching = true;
+      pinchDist0 = touchDist(e);
+      pinchFont0 = currentFontSize;
+      return;
+    }
+    if (e.touches.length !== 1 || pinching) return;
+    var wasFlinging = flingId !== 0;
+    stopFling();
+    var t = e.touches[0];
+    startX = t.clientX;
+    startY = t.clientY;
+    lastY = t.clientY;
+    startT = Date.now();
+    // accum is kept: catching a glide freezes the text exactly where it is.
+    moved = wasFlinging; // a touch that only stops a glide is not a tap
+    samples = [{ y: t.clientY, t: e.timeStamp }];
+    cancelPress();
+    if (!wasFlinging) {
+      var px = t.clientX, py = t.clientY;
+      pressTimer = setTimeout(function () { startSelection(px, py); }, LONG_PRESS);
+    }
+  }, { passive: true, capture: true });
+
+  container.addEventListener('touchmove', function (e) {
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    if (pinching) {
+      if (e.touches.length !== 2 || pinchDist0 <= 0) return;
+      var size = Math.round(pinchFont0 * touchDist(e) / pinchDist0);
+      size = Math.min(MAX_FONT, Math.max(MIN_FONT, size));
+      if (size !== currentFontSize) {
+        setFontSize(size);
+        if (bridge && bridge.onFontSize) bridge.onFontSize(size);
+      }
+      return;
+    }
+    if (e.touches.length !== 1) return;
+    var t = e.touches[0];
+    if (selecting) { extendSelection(t.clientX, t.clientY); return; }
+    var dy = t.clientY - lastY;
+    lastY = t.clientY;
+    if (!moved && (Math.abs(t.clientY - startY) > TAP_SLOP || Math.abs(t.clientX - startX) > TAP_SLOP)) {
+      moved = true;
+      cancelPress();
+    }
+    samples.push({ y: t.clientY, t: e.timeStamp });
+    while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+    // Native handling is always blocked (above), even inside the tap slop:
+    // otherwise the WebView claims the gesture first and the drag stalls.
+    if (moved) pan(dy);
+  }, { passive: false, capture: true });
+
+  container.addEventListener('touchend', function (e) {
+    cancelPress();
+    if (pinching) {
+      // Lifting one finger of the pinch must not turn the other into a drag or tap.
+      if (e.touches.length === 0) pinching = false;
+      if (e.cancelable) e.preventDefault(); // no synthetic click (it would focus)
+      return;
+    }
+    if (selecting) {
+      if (e.cancelable) e.preventDefault();
+      finishSelection();
+      return;
+    }
+    var quick = (Date.now() - startT) < TAP_TIME;
+    if (!moved) {
+      settle();
+      if (quick) {
+        // A tap clears a selection; otherwise it focuses and raises the keyboard.
+        var a = active();
+        if (a && a.term.hasSelection()) {
+          if (e.cancelable) e.preventDefault();
+          a.term.clearSelection();
+        } else focusTerminal();
+      }
+      return;
+    }
+    // Release velocity over the last ~100 ms of the drag.
+    var first = samples[0], last = samples[samples.length - 1];
+    var span = last && first ? last.t - first.t : 0;
+    velocity = span > 0 ? (last.y - first.y) / span : 0;
+    if (e.timeStamp - (last ? last.t : 0) > 80) velocity = 0; // finger paused before lifting
+    if (Math.abs(velocity) >= MIN_FLING) {
+      lastFrame = performance.now();
+      flingId = requestAnimationFrame(flingStep);
+    } else {
+      settle();
+    }
+  }, { capture: true });
+
+  container.addEventListener('touchcancel', function () {
+    cancelPress();
+    if (selecting) selecting = false;
+    pinching = false;
+    stopFling();
+    settle();
+  }, { capture: true });
+
+  // Mouse click still focuses (physical keyboard / desktop).
+  // (Ctrl + mouse wheel zooms; it is handled natively by the app, before the WebView.)
+  container.addEventListener('click', function (e) { focusTerminal(); });
+})();
+
+function writeOutput(id, data) {
+  // Output of a tab closed meanwhile has nowhere to go (syncTabs creates the tabs).
+  var t = terms[id];
+  if (!t) return;
+  // After parsing, since a reset (RIS) in the output clears the cursor state. Focus is
+  // the user's business (a tap, the app): output never moves it.
+  t.term.write(data, function () { ensureCursor(t); });
+}
+
+// The app's Paste button: through xterm, so bracketed paste applies (the shell shows a
+// multi-line clipboard instead of running it line by line).
+function pasteText(text) {
+  var t = active();
+  if (t) t.term.paste(text);
+}
+
+function clearTerminal() {
+  var t = active();
+  if (t) t.term.clear();
+}
+
+function focusTerminal() {
+  if (inputLocked) return;
+  var t = active();
+  if (t) t.term.focus();
+  mobileInput.focus();
+}
+
+function applyInputLock(t) {
+  var ta = t.term.textarea;
+  if (!ta) return;
+  ta.readOnly = inputLocked;
+  ta.setAttribute('inputmode', inputLocked ? 'none' : 'text');
+}
+
+function setInputLocked(locked) {
+  inputLocked = !!locked;
+  mobileInput.readOnly = inputLocked;
+  mobileInput.setAttribute('inputmode', inputLocked ? 'none' : 'text');
+  Object.keys(terms).forEach(function (k) { applyInputLock(terms[k]); });
+  if (inputLocked && document.activeElement) document.activeElement.blur();
+}
+
+function setFontSize(size) {
+  currentFontSize = size;
+  Object.keys(terms).forEach(function (k) { terms[k].term.options.fontSize = size; });
+  fitAll();
+}
+
+function registerFont(name, fileUrl) {
+  // FontFace takes the name as data: no CSS is built from it.
+  try {
+    var face = new FontFace(name, 'url(' + JSON.stringify(fileUrl) + ')');
+    document.fonts.add(face);
+    face.load().then(fitAll, function () {});
+  } catch (e) {}
+}
+
+function setFontFamily(family) {
+  Object.keys(terms).forEach(function (k) { terms[k].term.options.fontFamily = family; });
+  fitAll();
+}
+
+function getSelection() {
+  var t = active();
+  return t ? t.term.getSelection() : '';
+}
+
+function selectAll() {
+  var t = active();
+  if (t) t.term.selectAll();
+}
+
+function setTheme(bg, fg, cursor, selBg, ansi) {
+  var t = {
+    background: bg,
+    foreground: fg,
+    cursor: cursor,
+    cursorAccent: bg,
+    selectionBackground: selBg
+  };
+  if (ansi) {
+    t.black = ansi[0]; t.red = ansi[1]; t.green = ansi[2]; t.yellow = ansi[3];
+    t.blue = ansi[4]; t.magenta = ansi[5]; t.cyan = ansi[6]; t.white = ansi[7];
+    t.brightBlack = ansi[8]; t.brightRed = ansi[9]; t.brightGreen = ansi[10]; t.brightYellow = ansi[11];
+    t.brightBlue = ansi[12]; t.brightMagenta = ansi[13]; t.brightCyan = ansi[14]; t.brightWhite = ansi[15];
+  }
+  currentTheme = Object.assign({}, currentTheme, t);
+  Object.keys(terms).forEach(function (k) { terms[k].term.options.theme = themeFor(cursorShown); });
+  document.body.style.background = bg;
+}
+
+// The cursor is drawn by the renderer (on a canvas with WebGL), so it is
+// driven through xterm options rather than CSS: a hidden phase is the same
+// theme with the cursor painted in the background color (xterm caches both,
+// so toggling is cheap). Not transparent: WebGL ignores the alpha and would
+// paint a black block.
+var cursorShown = true;
+
+function themeFor(visible) {
+  return visible ? currentTheme
+    : Object.assign({}, currentTheme, { cursor: currentTheme.background, cursorAccent: currentTheme.foreground });
+}
+
+// Only the tab on screen is repainted: a theme change redraws the whole terminal,
+// and doing it for every hidden tab twice a second only spent battery. A tab gets
+// the current state when it is shown (showTerm calls applyCursor).
+function paintCursor(visible, inactiveStyle) {
+  cursorShown = visible;
+  var a = active();
+  if (!a) return;
+  var o = a.term.options;
+  if (o.cursorInactiveStyle !== inactiveStyle) o.cursorInactiveStyle = inactiveStyle;
+  o.theme = themeFor(visible);
+}
+
+// The app is in the background (appVisible false, declared at the top): no
+// blinking, nothing is seen and it kept the CPU busy.
+function setAppVisible(visible) {
+  appVisible = !!visible;
+  applyCursor();
+}
+
+function applyCursor() {
+  if (cursorTimer) { clearInterval(cursorTimer); cursorTimer = null; }
+  if (blinkMode === 'none') { paintCursor(false, 'none'); return; }
+  if (!appVisible) { paintCursor(true, termFocused ? 'block' : 'outline'); return; }
+  if (blinkMode === 'forced' || termFocused) {
+    // Solid block that blinks, whether or not xterm's own textarea has focus.
+    paintCursor(true, 'block');
+    cursorTimer = setInterval(function () { paintCursor(!cursorShown, 'block'); }, 530);
+  } else {
+    // Unfocused in 'native' mode: xterm's steady outline cursor.
+    paintCursor(true, 'outline');
+  }
+}
+
+function setBlinkMode(mode) {
+  blinkMode = mode;
+  applyCursor();
+}
+
+function setFocused(focused) {
+  termFocused = !!focused;
+  applyCursor();
+}
+
+if (bridge) bridge.onReady();
+</script>
+</body>
+</html>

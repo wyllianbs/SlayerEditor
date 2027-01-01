@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="safe_start"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_safe_start"
+        android:shortcutLongLabel="@string/shortcut_safe_start_long">
+        <intent
+            android:action="com.slayereditor.app.SAFE_START"
+            android:targetPackage="com.slayereditor.app"
+            android:targetClass="com.slayereditor.app.MainActivity" />
+    </shortcut>
+</shortcuts>

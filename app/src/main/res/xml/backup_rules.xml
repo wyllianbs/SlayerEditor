@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: back up only the settings, not the Debian rootfs.
+     slayer_health.xml (crash/freeze flags, notification permission asked) is per
+     install: restored, it would trigger a recovery on a fresh install, and the
+     permission would never be asked for again. -->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="slayer_health.xml" />
+</full-backup-content>

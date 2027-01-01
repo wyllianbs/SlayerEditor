@@ -1,0 +1,579 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Slayer Editor</string>
+    <string name="settings">Settings</string>
+    <string name="more">More</string>
+    <string name="editor">Editor</string>
+    <string name="font_size">Font Size</string>
+    <string name="font">Font</string>
+    <string name="line_numbers">Line Numbers</string>
+    <string name="word_wrap">Word Wrap</string>
+    <string name="hide_assistant_bar">Hide Assistant Bar</string>
+    <string name="current_theme">Current Theme</string>
+    <string name="theme_high_contrast">High contrast</string>
+    <string name="terminal_size" tools:ignore="PluralsCandidate">%1$d columns × %2$d rows</string>
+    <string name="terminal">Terminal</string>
+    <string name="language_flags">Language Customization</string>
+    <string name="tool_name">Tool</string>
+    <string name="tool_name_hint">gcc, python3, bash…</string>
+    <string name="reset_default">Reset to Default</string>
+    <string name="about">About</string>
+    <string name="clear_terminal">Clear</string>
+    <string name="about_description">Professional code editor for Android with a complete Linux environment (Debian Trixie via proot). Compile and run code directly on the device, with no external servers required.</string>
+    <string name="developed_by">DEVELOPED BY</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="run">Run</string>
+    <string name="stop">Stop</string>
+    <string name="interactive">Interactive Mode</string>
+    <string name="save">Save</string>
+    <string name="save_as">Save As</string>
+    <string name="share">Share</string>
+    <string name="toggle_theme">Toggle Theme</string>
+    <string name="menu">Menu</string>
+    <string name="toggle_keyboard">Toggle Keyboard</string>
+
+    <!-- Settings sheet -->
+    <string name="profiles">Profiles</string>
+    <string name="security">Security</string>
+    <string name="block_destructive_commands">Block destructive commands</string>
+    <string name="prompt_behavior">Prompt behavior</string>
+    <string name="editor_toolbar_order">Editor toolbar order</string>
+    <string name="terminal_toolbar_order">Terminal toolbar order</string>
+    <string name="toolbar_order">Toolbar order</string>
+    <string name="toolbar_order_hint">Drag to reorder the toolbar buttons</string>
+    <string name="toolbar_overflow_hint">Collapse first when space runs out</string>
+    <string name="prompt_mode_focused">On focus</string>
+    <string name="prompt_mode_both">Both</string>
+    <string name="prompt_mode_editor_only">Editor only</string>
+    <string name="prompt_mode_terminal_only">Terminal only</string>
+    <string name="prompt_mode_none">None</string>
+    <string name="app_appearance">App Appearance</string>
+    <string name="button_size">Button Size</string>
+    <string name="toolbar_spacing">Toolbar spacing</string>
+    <string name="auto_spacing">Automatic spacing</string>
+    <string name="auto">Auto</string>
+    <string name="spacer_min">Minimum spacer</string>
+    <string name="ui_scale">UI Scale</string>
+    <string name="other_language">Other Language</string>
+    <string name="new_language">New Language</string>
+    <string name="compiler_name_hint">e.g. rustc, go, lua</string>
+    <string name="language_name">Language name</string>
+    <string name="language_name_hint">e.g. Rust, Go, Ruby</string>
+    <string name="detect_languages">Detect languages</string>
+    <plurals name="detect_languages_added">
+        <item quantity="one">%1$d language added</item>
+        <item quantity="other">%1$d languages added</item>
+    </plurals>
+    <string name="detect_languages_none">No new languages found</string>
+    <string name="detect_languages_not_ready">Install the environment first</string>
+    <string name="package_manager_title">Languages &amp; packages</string>
+    <string name="package_manager_subtitle">Choose what to install. You can add more later in Settings.</string>
+    <string name="package_install">Install</string>
+    <string name="package_installed">Installed</string>
+    <string name="package_required_by">Required by %s</string>
+    <string name="package_rust_minimal">Minimal (rustc)</string>
+    <string name="package_rust_full">Full (rust-all)</string>
+    <string name="package_js_gjs">gjs</string>
+    <string name="package_js_node">Node.js</string>
+    <string name="package_manual_label">Extra packages (advanced)</string>
+    <string name="package_manual_caveat">Typed manually; installed without dependency checks.</string>
+    <string name="package_select_all">Select all</string>
+    <string name="package_deselect_all">Deselect all</string>
+    <string name="build_groups">Build groups</string>
+    <string name="build_groups_desc">Choose which files compile together. Running a file that is in a group builds only that group.</string>
+    <string name="build_groups_existing">Existing groups</string>
+    <string name="build_groups_new">New group</string>
+    <string name="build_group_name">Group name</string>
+    <string name="build_group_edit">Edit group</string>
+    <string name="build_groups_save_first">Save the file first</string>
+    <string name="build_groups_not_applicable">Groups apply to C, C++, Go and Java</string>
+    <string name="help_multifile_title">Multiple files</string>
+    <string name="help_multifile_body">Run compiles the other files of the same type in the folder together, so a C, C++, Go or Java program split across files works from the main file. Two programs that each define their own main are not mixed — only the active file is built. To choose exactly which files, make a build group from a tab\'s ⋮ menu. Headers (.h, .hpp) are never compiled themselves: Run from a header builds its group, or the single program in its folder.</string>
+    <string name="flags">Flags</string>
+    <string name="flags_hint">e.g. -O2 -Wall</string>
+    <string name="cancel">Cancel</string>
+    <string name="add">Add</string>
+    <string name="profile_name_placeholder">Profile name</string>
+    <string name="saved_profiles">Saved profiles:</string>
+    <string name="delete">Delete</string>
+    <string name="file_actions">File actions</string>
+    <string name="remove">Remove</string>
+    <string name="no_flags">No flags</string>
+    <string name="execute_after_build">Execute after build</string>
+    <string name="destructive_warning_title">⚠️ With great power comes great responsibility</string>
+    <string name="destructive_warning_text">By disabling this protection, you must act with extreme caution in the sandbox. You have root powers — absolute and unrestricted permissions over the operating system in the Slayer Editor sandbox. Commands like \"rm -rf *\" can be executed without blocking.</string>
+    <string name="disable_protection">Disable protection</string>
+
+    <!-- About sheet -->
+    <string name="close">Close</string>
+    <string name="app_icon">App Icon</string>
+    <string name="about_slogan">Code. Compile. Execute.</string>
+    <string name="about_languages">Default languages: C (gcc), C++ (g++) and Python 3. JavaScript is available as GJS or Node.js. Other languages (Go, Rust, Kotlin…) can be installed from the package manager — with per-language customizable compilation flags.</string>
+    <string name="about_features">Interactive terminal with command history, syntax highlighting, multiple tabs, integrated file manager, repositionable terminal dock, customizable light/dark themes, configuration profiles, virtual keyboard lock and adjustable UI scale.</string>
+    <string name="version_number">Version %1$s</string>
+    <string name="support_project">Support this project</string>
+    <string name="buy_me_a_coffee_qr">Buy me a coffee QR</string>
+    <string name="scan_qr_to_support">Scan the QR code to support this project.</string>
+    <string name="buy_me_a_coffee">Buy me a coffee</string>
+
+    <!-- Terminal panel -->
+    <string name="pasted_toast">Pasted!</string>
+    <string name="copied_toast">Copied!</string>
+    <string name="copy_too_large">Too large to copy.</string>
+    <string name="all_content_copied_toast">All content copied!</string>
+    <string name="up">Up</string>
+    <string name="down">Down</string>
+    <string name="paste">Paste</string>
+    <string name="cut">Cut</string>
+    <string name="select_all">Select All</string>
+    <string name="copy">Copy</string>
+
+    <!-- Editor tab bar -->
+    <string name="new_tab">New</string>
+    <string name="rename_tab">Rename tab</string>
+    <string name="rename">Rename</string>
+
+    <!-- File tree drawer -->
+    <string name="project_files">Project Files</string>
+    <string name="rename_file">Rename file</string>
+
+    <!-- Save As dialog -->
+    <string name="save_as_title">Save As</string>
+    <string name="file_name">File name</string>
+
+    <!-- New file dialog -->
+    <string name="new_file_title">New File</string>
+    <string name="choose_language">Choose the language:</string>
+    <string name="custom_extension">Custom extension</string>
+    <string name="file_name_hint">File name (e.g. main.rs)</string>
+    <string name="create">Create</string>
+
+    <!-- Language -->
+    <string name="interface_language">Interface Language</string>
+    <string name="language_system">System Default</string>
+
+    <!-- Custom language -->
+    <string name="extension">Extension</string>
+    <string name="extension_hint">e.g. rs, lua, rb</string>
+
+    <!-- Terminal buttons -->
+    <string name="left">Left</string>
+    <string name="right">Right</string>
+    <string name="escape">Esc</string>
+    <string name="key_tab">Tab</string>
+
+    <!-- Toolbar Files menu -->
+    <string name="files">Files</string>
+    <string name="open_file">Open File</string>
+    <string name="close_file">Close File</string>
+
+    <!-- Editor features -->
+    <string name="code_completion">Code Completion</string>
+    <string name="auto_closing_pairs">Auto-closing Pairs</string>
+    <string name="code_folding">Code Folding</string>
+    <string name="bracket_matching">Bracket Matching</string>
+    <string name="format_document">Format Document</string>
+    <string name="toggle_lsp">Toggle LSP</string>
+    <string name="auto_format_on_save">Auto-format on Save</string>
+    <string name="auto_detect_indent">Automatically detect file indentation</string>
+    <string name="indentation">Indent using</string>
+    <string name="indent_tab">Tabulators</string>
+    <string name="indent_spaces">Spaces</string>
+    <string name="indent_mixed">Tab + Spaces</string>
+    <string name="indent_size">Width</string>
+    <string name="format_no_formatter">No formatter available for this language</string>
+    <string name="format_save_first">Save the file first to format</string>
+    <string name="format_tool_failed">%1$s failed — is it installed?</string>
+
+    <!-- File browser -->
+    <string name="save_location">Save location</string>
+    <string name="new_folder">New Folder</string>
+    <string name="open_folder">Open folder</string>
+    <string name="open_recent">Open recent</string>
+    <string name="move">Move</string>
+    <string name="move_to">Move "%1$s" to…</string>
+    <string name="move_failed">Could not move the file</string>
+    <string name="help_move_title">Move files</string>
+    <string name="help_move_body">Move a file to another folder from the tab\'s ⋮ menu, the Files menu, or a file\'s ⋮ in the project tree. Pick the destination; open tabs, recent files and build groups follow the move.</string>
+    <string name="use_this_folder">Use this folder</string>
+    <string name="new_folder_name">Folder name</string>
+    <string name="new_folder_location">Location</string>
+    <string name="new_folder_failed">Could not create the folder</string>
+    <string name="recent_empty">No recent files</string>
+    <string name="recent_clear">Clear</string>
+    <string name="build_group_add_file">Add file</string>
+    <string name="choose_location">Choose location…</string>
+    <string name="default_location">Default location</string>
+    <string name="empty_folder">Empty folder</string>
+    <string name="default_directory">Default Directory</string>
+    <string name="default_directory_hint">Path inside Linux (e.g. /root/SlayerEditor)</string>
+
+    <string name="linux_environment">Linux Environment</string>
+    <string name="reset_linux_configs">Reset Configs (bashrc, hostname)</string>
+    <string name="reset_linux_configs_desc">Resets .bashrc, hostname and hosts files. Restart the terminal after.</string>
+    <string name="reset_linux_environment">Reset Entire Environment</string>
+    <string name="reset_linux_environment_confirm">Tap to confirm — this will delete everything</string>
+    <string name="reset_linux_environment_desc">Reinstalls Debian from scratch. Installed packages and system settings are lost; your project folder is kept.</string>
+
+    <!-- App -->
+    <string name="destructive_command_blocked">⛔ Destructive command blocked! Disable the protection in Settings to run it.</string>
+
+    <!-- Terminal messages (>>> lines) -->
+    <string name="term_setting_up_debian">Slayer Editor - Setting up the Debian environment…</string>
+    <string name="term_setup_failed">Failed to set up Debian. Please try again.</string>
+    <string name="term_installing_compilers">Installing the selected packages…</string>
+    <string name="term_no_internet_compilers">No internet. Compilers will be installed when a connection is available.</string>
+    <string name="term_proot_failed_fallback">Proot failed. Using the native shell as fallback…</string>
+    <string name="term_session_ended">Session ended. Restarting shell…</string>
+    <string name="term_reinstalling_debian">Reinstalling the Debian environment…</string>
+    <string name="term_reinstall_failed">Failed to reinstall the environment. Check your connection and try again.</string>
+    <string name="term_error_no_internet">Error: no internet connection. Connect and restart the app.</string>
+    <string name="term_preparing_proot">Preparing proot…</string>
+    <string name="term_error_proot_unavailable">Error: proot not available</string>
+    <string name="term_downloading_rootfs">Downloading Debian rootfs…</string>
+    <string name="term_error_download_failed">Error: rootfs download failed</string>
+    <string name="term_error_no_checksum">Error: could not get the checksum that verifies the Debian image. Nothing was installed or changed. Check the connection and restart the app later to try again.</string>
+    <string name="term_extracting_debian">Extracting Debian (may take 1–2 min)…</string>
+    <string name="term_error_extract">Error extracting rootfs</string>
+    <string name="term_configuring_system">Configuring system…</string>
+    <string name="term_debian_installed">Debian installed successfully!</string>
+    <string name="term_error_generic">Error: %1$s</string>
+    <string name="term_header_no_program">%1$s is a header: it is not compiled on its own. Run a source file with main(), or add the header to a build group with its sources.</string>
+    <string name="term_download_progress">Downloading: %1$d%% (%2$dMB)</string>
+    <string name="term_extract_error">Extraction error: %1$s</string>
+    <string name="term_removing_environment">Removing environment…</string>
+    <string name="term_reinstalling">Reinstalling…</string>
+    <string name="term_error_native_lib">Error: native library not available for this architecture.</string>
+    <string name="term_error_pty">Error: failed to create PTY (fd=%1$d)</string>
+    <string name="share_file_title">Share %1$s</string>
+
+    <!-- Terminal tabs -->
+    <string name="terminal_menu">Terminals (long-press to move)</string>
+    <string name="terminal_tab">Terminal %1$d</string>
+    <string name="terminal_new">New terminal</string>
+    <string name="terminal_close">Close terminal</string>
+
+    <!-- Language servers (LSP) -->
+    <string name="lsp_title">Language server (LSP)</string>
+    <string name="lsp_custom">Custom</string>
+    <string name="lsp_server_command">Server command</string>
+    <string name="lsp_server_command_hint">e.g. jedi-language-server</string>
+    <string name="lsp_install_command">Install command (optional)</string>
+    <string name="lsp_install_command_hint">e.g. pipx install jedi-language-server</string>
+    <string name="lsp_init_options">Initialization options (JSON)</string>
+    <string name="lsp_state_not_installed">Not installed</string>
+    <string name="lsp_state_installing">Installing… (see terminal)</string>
+    <string name="lsp_state_installed">Installed</string>
+    <string name="lsp_state_running">Running</string>
+    <string name="lsp_state_failed">Installation failed (see terminal)</string>
+    <string name="lsp_install">Install</string>
+    <string name="lsp_installs">Installs: %1$s</string>
+    <string name="lsp_install_title">Install language server?</string>
+    <string name="lsp_install_message">%1$s is not installed in the Debian environment. Install it now? It downloads packages from the internet and may take a few minutes.</string>
+    <string name="lsp_install_command_label">Command:</string>
+    <string name="lsp_no_install_command">%1$s was not found in the Debian environment. Add an install command or install it from the terminal.</string>
+    <string name="lsp_suggest_title">Apply recommended config?</string>
+    <string name="lsp_suggest_message">%1$s has a recommended configuration with optimized settings. Apply it?</string>
+    <string name="lsp_suggest_accept">Apply</string>
+    <string name="lsp_suggest_dismiss">Skip</string>
+    <string name="lsp_checking">Checking…</string>
+    <string name="term_lsp_installing">Installing language server: %1$s</string>
+    <string name="term_lsp_installed">Language server installed: %1$s</string>
+    <string name="term_lsp_install_failed">Language server installation failed (exit code %1$d).</string>
+    <string name="lsp_remove">Remove</string>
+    <string name="lsp_remove_title">Remove language server?</string>
+    <string name="lsp_remove_message">%1$s will be removed from the Debian environment. Shared tools such as nodejs, npm and pipx are kept.</string>
+    <string name="lsp_state_removing">Removing… (see terminal)</string>
+    <string name="lsp_uninstall_command">Uninstall command (optional)</string>
+    <string name="lsp_uninstall_command_hint">e.g. pipx uninstall jedi-language-server</string>
+    <string name="term_lsp_removing">Removing language server: %1$s</string>
+    <string name="term_lsp_removed">Language server removed: %1$s</string>
+    <string name="term_lsp_remove_failed">Language server removal failed (exit code %1$d).</string>
+    <plurals name="term_extract_progress">
+        <item quantity="one">Extracting: %1$d file…</item>
+        <item quantity="other">Extracting: %1$d files…</item>
+    </plurals>
+    <plurals name="term_extract_done">
+        <item quantity="one">Extraction complete: %1$d file</item>
+        <item quantity="other">Extraction complete: %1$d files</item>
+    </plurals>
+
+    <!-- Help screen (generated from one source so all languages stay aligned) -->
+    <string name="help">Help</string>
+    <string name="help_search_hint">Search help…</string>
+    <string name="help_no_results">No topic found.</string>
+    <string name="help_example">Example</string>
+    <string name="help_sec_start">Getting started</string>
+    <string name="help_what_title">What is Slayer Editor</string>
+    <string name="help_what_body">A code editor with a complete Debian Linux running on your device (via proot). You write, compile and run code offline, with no remote server and no account.</string>
+    <string name="help_setup_title">First launch</string>
+    <string name="help_setup_body">The first time, the app installs Debian and then opens a picker so you choose which languages to install (C, C++ and Python 3 are preselected). An internet connection is needed only for installing. The progress is shown in the terminal and, while you use other apps, in a notification (allow it if Android asks). About 700 MB of free space is needed.</string>
+    <string name="help_quick_title">Your first program</string>
+    <string name="help_quick_body">Open main.py (or create a file with ＋), type the code and tap ▶ Run. The output appears in the terminal below the editor.</string>
+    <string name="help_languages_title">Languages</string>
+    <string name="help_languages_body">Install languages from the picker — Settings › Languages &amp; packages (also shown on first launch): C, C++, Python, JavaScript (gjs or Node.js), Clang, Go, Kotlin, Rust and more. You can also type extra apt packages there, or install any tool in the terminal. The languages the app knows (Go, Java, Lua, PHP, Ruby…) then appear in New File by themselves; add any other in Settings › Language Customization › Other Language.</string>
+    <string name="help_sec_toolbar">Editor toolbar</string>
+    <string name="help_run_title">Run</string>
+    <string name="help_run_body">Saves the file and runs it in the terminal. C, C++ and Rust are compiled first, using the tool and flags set in Settings › Language Customization. The \"Execute after build\" toggle controls whether the compiled binary runs automatically. If a program is still running in that terminal, Run does not type over it: stop it with ■ or use another terminal.</string>
+    <string name="help_interactive_title">Interactive Mode</string>
+    <string name="help_interactive_body">Opens the language prompt (REPL) so you can try code and inspect variables. Works for interpreted languages: Python, JavaScript (with Node.js), Ruby, Lua, PHP, R and Kotlin scripts (.kts). Compiled languages (C, C++, Go, Rust) have no interactive mode. Leave it with ■ Stop.</string>
+    <string name="help_files_title">Files</string>
+    <string name="help_files_body">Opens the file menu: create a new file, open a file, close the current one, Save, or Save As in another folder or with another name.</string>
+    <string name="help_undo_title">Undo and Redo</string>
+    <string name="help_undo_body">Undo reverts the last edits in the current file; Redo reapplies them. Each file keeps its own history.</string>
+    <string name="help_keyboard_title">Keyboard lock</string>
+    <string name="help_keyboard_body">Red: the on-screen keyboard never opens anywhere in the app—editor, terminal and Settings—ideal with a physical keyboard or mouse (they keep working). Green: the on-screen keyboard opens normally when you tap a text field.</string>
+    <string name="help_theme_title">Theme</string>
+    <string name="help_theme_body">Switches between light and dark. More color themes are in Settings › App Appearance.</string>
+    <string name="help_settings_btn_title">Settings</string>
+    <string name="help_settings_btn_body">Opens the Settings. Everything you change there is saved automatically.</string>
+    <string name="help_info_title">Help and About</string>
+    <string name="help_info_body">Opens this Help, or About with the version, the author, the open source licenses and how to support the project. After a crash or freeze, About also lets you email the diagnostic report to the developer.</string>
+    <string name="help_more_title">More (⋮)</string>
+    <string name="help_more_body">Buttons that do not fit on the bar move into this menu. With automatic spacing on, the bar tries to fit them all first.</string>
+    <string name="help_sec_files">Tabs and files</string>
+    <string name="help_tabs_title">File tabs</string>
+    <string name="help_tabs_body">Each open file is a tab; tap to switch. ＋ creates a new file: pick a language or type a custom extension.</string>
+    <string name="help_tab_menu_title">Tab menu</string>
+    <string name="help_tab_menu_body">The ⋮ on a tab renames, shares (sends the file to other apps) or closes the file.</string>
+    <string name="help_project_title">Project Files</string>
+    <string name="help_project_body">☰ opens the files inside Debian: browse folders, open files, create folders, rename and remove. New files go to the default directory. The ⋮ of an item shares a file, or a whole folder as a .zip.</string>
+    <string name="help_new_file_title">New file</string>
+    <string name="help_new_file_body">Files › New File (or ＋ in the tab bar, or Ctrl+N) creates a file: pick a language or type a custom extension, then start coding. The list shows only the languages installed in Debian and the ones you added.</string>
+    <string name="help_new_folder_title">New folder</string>
+    <string name="help_new_folder_body">Files › New folder, or the + icon in the project tree, creates a folder so you can organize files in subfolders.</string>
+    <string name="help_open_folder_title">Open folder</string>
+    <string name="help_open_folder_body">Files › Open folder lets you pick any folder in Debian as the project root. The project tree and new files then use that folder.</string>
+    <string name="help_recent_title">Open recent</string>
+    <string name="help_recent_body">Files › Open recent lists the files you opened lately; tap one to reopen it.</string>
+    <string name="help_sec_code">Code editor</string>
+    <string name="help_highlight_title">Syntax highlighting</string>
+    <string name="help_highlight_body">Keywords, strings, numbers and comments are colored by language. Line numbers and word wrap can be turned on or off in Settings.</string>
+    <string name="help_completion_title">Code Completion</string>
+    <string name="help_completion_body">Suggestions appear as you type: language keywords and, with a language server installed, the functions and variables of your code. Tap one to insert it.</string>
+    <string name="help_pairs_title">Auto-closing Pairs</string>
+    <string name="help_pairs_body">Typing an opening bracket or quote inserts the closing one right after the cursor.</string>
+    <string name="help_lsp_title">Language server (LSP)</string>
+    <string name="help_lsp_body">A language server underlines errors and warnings while you type and improves completion. Install one per language in Settings › Language Customization (see Settings in this Help).</string>
+    <string name="help_sec_terminal">Terminal</string>
+    <string name="help_shell_title">Linux shell</string>
+    <string name="help_shell_body">The terminal is a real Debian shell with root access: use apt, pip, git, make and any Linux command.</string>
+    <string name="help_arrows_title">Arrow keys</string>
+    <string name="help_arrows_body">↑ and ↓ browse the command history; ← and → move the cursor on the command line.</string>
+    <string name="help_esc_title">Esc</string>
+    <string name="help_esc_body">Sends the Escape key, for example to leave insert mode in vim or cancel a prompt.</string>
+    <string name="help_tab_title">Tab</string>
+    <string name="help_tab_body">Completes commands, folders and file names. Press twice to list the options.</string>
+    <string name="help_stop_title">Stop</string>
+    <string name="help_stop_body">Interrupts whatever is running in the terminal (like Ctrl+C): your program, even an infinite loop, or a command such as ping or apt. It also leaves Interactive Mode. It is grayed out while the Linux environment and the compilers are being installed.</string>
+    <string name="help_clear_title">Clear</string>
+    <string name="help_clear_body">Clears the terminal screen. The command history is kept.</string>
+    <string name="help_paste_title">Paste</string>
+    <string name="help_paste_body">Pastes the clipboard text into the terminal, as if typed.</string>
+    <string name="help_copy_title">Copy</string>
+    <string name="help_copy_body">Copies the selected text. With nothing selected, copies the whole terminal content. To select by touch, hold a finger on a word and drag to extend the selection; lifting the finger copies it.</string>
+    <string name="help_scroll_title">Scrolling</string>
+    <string name="help_scroll_body">Drag with a finger to scroll through the output; flick to glide and touch again to stop. A short tap opens the keyboard.</string>
+    <string name="help_dock_title">Terminal tabs and position</string>
+    <string name="help_dock_body">☰ manages terminal tabs: create, switch and close. Long-press ☰ and drag it to dock the terminal at the top, bottom, left or right of the screen.</string>
+    <string name="help_sec_settings">Settings</string>
+    <string name="help_profiles_title">Profiles</string>
+    <string name="help_profiles_body">Save all current settings under a name and load them later in one tap. For example, one profile for the phone and another for a tablet with a keyboard.</string>
+    <string name="help_ui_lang_title">Interface Language</string>
+    <string name="help_ui_lang_body">The language of the app: English, Português, Español, Français, Deutsch, 中文, 日本語, or the system default.</string>
+    <string name="help_security_title">Block destructive commands</string>
+    <string name="help_security_body">On by default: stops commands that would wipe the Debian environment. If you turn it off you have unrestricted root inside the sandbox — be careful.</string>
+    <string name="help_ui_scale_title">UI Scale</string>
+    <string name="help_ui_scale_body">Scales the whole interface: bars, menus and dialogs.</string>
+    <string name="help_color_theme_title">Current Theme</string>
+    <string name="help_color_theme_body">Choose the colors of the app, the editor and the terminal from the available themes.</string>
+    <string name="help_font_size_title">Font Size</string>
+    <string name="help_font_size_body">Text size of the editor and, with its own slider, of the terminal. You can also pinch with two fingers or use Ctrl + mouse wheel in the editor or the terminal; in the editor, Ctrl + = and Ctrl + − also work, and Ctrl + 0 restores the default size.</string>
+    <string name="help_font_title">Font</string>
+    <string name="help_font_body">Typeface for editor and terminal, each with its own independent setting. Choose from the system fonts.</string>
+    <string name="help_button_size_title">Button Size</string>
+    <string name="help_button_size_body">Size of the toolbar buttons. The editor and the terminal have independent sliders.</string>
+    <string name="help_spacing_title">Toolbar spacing</string>
+    <string name="help_spacing_body" formatted="false">Width of each button slot. With Auto on (default) the app uses the largest value from 90% to 100% that fits every button on screen, recalculated when you rotate. Turn Auto off to set it by hand.</string>
+    <string name="help_spacer_title">Minimum spacer</string>
+    <string name="help_spacer_body">Smallest gap kept between the left and right button groups when the bar is tight. 0 dp (default) fits the most buttons.</string>
+    <string name="help_toggles_title">Editor switches</string>
+    <string name="help_toggles_body">Line Numbers, Word Wrap, Hide Assistant Bar (the keyboard suggestion strip), Code Completion, Auto-closing Pairs, Code Folding, Bracket Matching and Auto-format on Save can each be turned on or off.</string>
+    <string name="help_toggle_lsp_title">Toggle LSP</string>
+    <string name="help_toggle_lsp_body">Enable or disable the Language Server Protocol (LSP) for the active tab\'s language, from the Edit menu or with Ctrl+Shift+L. The first time you enable it, a setup dialog appears to choose the server and install it; after that, the toggle just turns the server on or off. To change the server later, go to Settings › Language Customization.</string>
+    <string name="help_indent_title">Indentation</string>
+    <string name="help_indent_body">Choose Tabulators (default), Spaces, or Tab + Spaces for indentation, with a configurable width (2–8, default 4). Enable auto-detection to let the editor pick the mode from the file content. The setting applies to the editor and to Format Document (Ctrl+Shift+F).</string>
+    <string name="help_order_title">Toolbar order</string>
+    <string name="help_order_body">Drag the handle to reorder the buttons of the editor bar and, in its own list, of the terminal bar.</string>
+    <string name="help_collapse_title">Collapse first when space runs out</string>
+    <string name="help_collapse_body">Marked buttons are the first to move to the ⋮ menu when the bar is too narrow; if space is still short, the last ones follow.</string>
+    <string name="help_prompt_title">Prompt behavior</string>
+    <string name="help_prompt_body">Where the cursor blinks: when focused, in both, only in the editor, only in the terminal, or none.</string>
+    <string name="help_default_dir_title">Default Directory</string>
+    <string name="help_default_dir_body">Folder inside Debian where new files are saved and where the file tree opens. System folders (such as /usr, /etc or /tmp) are not accepted.</string>
+    <string name="help_lang_custom_title">Language Customization</string>
+    <string name="help_lang_custom_body">For each language, set the compiler or interpreter and its flags; Reset to Default restores them. Other Language adds any other tool you installed, with its file extension, so ▶ Run works for it. Detect languages looks for the installed ones again, including any you removed.</string>
+    <string name="help_lsp_settings_title">Language server (LSP) setup</string>
+    <string name="help_lsp_settings_body">Inside each language: turn the server on, pick a ready option or Custom (your own server command plus optional install and uninstall commands), then tap Install. Progress shows in the terminal; Remove uninstalls it. An installation that does not finish within 30 minutes is stopped.</string>
+    <string name="help_linux_env_title">Linux Environment</string>
+    <string name="help_linux_env_body">Reset Configs restores .bashrc, hostname and hosts (restart the terminal after). Reset Entire Environment reinstalls Debian from scratch: every installed package and file is lost. Reset Configs asks for a second tap and keeps your previous files as .bak. The environment cannot be reset while an installation is running.</string>
+    <string name="help_sec_tips">Tips</string>
+    <string name="help_tip_keyboard_title">Physical keyboard and mouse</string>
+    <string name="help_tip_keyboard_body">Turn the keyboard lock red so the on-screen keyboard stays hidden. Arrows, Tab, Esc and Ctrl+C work directly in the editor and the terminal.</string>
+    <string name="help_tip_rotate_title">Landscape</string>
+    <string name="help_tip_rotate_body">Rotate the device for more room: the bars recalculate and show more buttons, and you can dock the terminal to the side.</string>
+    <string name="help_tip_share_title">Sharing files</string>
+    <string name="help_tip_share_body">To send a file to other apps (email, Drive, messaging), use Share in the ⋮ menu of its tab. Very long files are sent as an attachment instead of text.</string>
+    <string name="about_free_title">Free and complete</string>
+    <string name="about_free_text">No cost, no subscription, no ads and no locked features: the whole app is free, for everyone.</string>
+    <string name="about_why_title">Why this app exists</string>
+    <string name="about_why_text">Slayer Editor was created by a university professor for Engineering and Computer Science students. University computer labs are often unavailable, so the app turns a smartphone into a programming workstation. With a physical keyboard and mouse, writing code feels almost like using an IDE on a computer.</string>
+    <string name="help_free_title">Free and complete</string>
+    <string name="help_free_body">No cost, subscription or ads, and nothing locked. It was created by a university professor for Engineering and Computer Science students who lack access to computer labs, turning a phone into a programming workstation.</string>
+    <string name="help_tip_usb_title">Set up a programming workstation</string>
+    <string name="help_tip_usb_body">Connect a USB keyboard to the phone with an OTG adapter (USB-C on most phones). On keyboards that have a USB port of their own, the mouse can be plugged into the keyboard. Then turn the keyboard lock red. Shortcuts: Ctrl+← / Ctrl+→ jump by word; Tab and Shift+Tab indent or outdent the selected lines. The terminal also takes Shift+Tab, Alt combinations and F1–F12.</string>
+    <string name="install_msg_wait">Waiting for another installation to finish…</string>
+    <string name="install_msg_welcome">Hi! I will set up your programming environment.</string>
+    <string name="install_msg_update">Updating the package list…</string>
+    <string name="install_msg_compilers">Installing the selected packages. This may take a few minutes.</string>
+    <string name="install_msg_done">Installation complete! Happy coding!</string>
+    <string name="install_msg_failed">Something went wrong. Open the app again to retry.</string>
+    <string name="install_status_package">Installing %1$s…</string>
+    <!-- Install ticker tips, shown in random order -->
+    <string-array name="ticker_tips">
+        <item>Tip: long-press ☰ on the terminal and drag it to dock it anywhere.</item>
+        <item>Tip: with a physical keyboard, turn the keyboard lock red.</item>
+        <item>Tip: ■ Stop interrupts any running program or command, like Ctrl+C.</item>
+        <item>Tip: the (i) button opens a searchable Help with examples.</item>
+        <item>Tip: install any tool with apt, e.g. apt install git.</item>
+        <item>Tip: ▶ Run saves, compiles and runs the current file.</item>
+        <item>Tip: Interactive Mode keeps Python\'s &gt;&gt;&gt; prompt open after your program runs.</item>
+        <item>Tip: ＋ offers the languages installed in Debian; install more in Settings › Languages &amp; packages.</item>
+        <item>Tip: Settings › Profiles save your setup, e.g. one for the phone, one for a tablet.</item>
+        <item>Tip: there are 20 themes, including High contrast for bright sunlight.</item>
+        <item>Tip: Tab completes commands and file names in the terminal.</item>
+        <item>Tip: ↑ and ↓ browse the commands you already typed.</item>
+        <item>Tip: a language server (LSP) underlines errors while you type.</item>
+        <item>Tip: your files are saved in /root/SlayerEditor inside Debian.</item>
+        <item>Tip: ☰ on the tab bar opens your project files.</item>
+        <item>Tip: the ⋮ on a file tab renames, shares or closes the file.</item>
+        <item>Tip: rotate to landscape for more room on both toolbars.</item>
+        <item>Tip: Settings › Terminal shows how many columns and rows fit.</item>
+        <item>Tip: a smaller terminal font fits more text on each line.</item>
+        <item>Tip: drag the divider between editor and terminal to resize them.</item>
+        <item>Tip: open more terminals from ☰ on the terminal bar.</item>
+        <item>Tip: Copy with nothing selected copies the whole terminal.</item>
+        <item>Tip: Clear wipes the terminal screen; your command history stays.</item>
+        <item>Tip: flick the terminal to scroll fast; touch it to stop.</item>
+        <item>Tip: you are root in Debian: apt, pip, git and make all work.</item>
+        <item>Tip: for fun, try: apt install -y sl &amp;&amp; sl</item>
+        <item>Tip: let Tux speak: cowsay -f tux \"Hello!\"</item>
+        <item>Tip: compiler flags can be changed per language in Settings.</item>
+        <item>Tip: once set up, compiling and running work offline.</item>
+        <item>Tip: Slayer Editor is free: no cost, no ads, nothing locked.</item>
+    </string-array>
+
+    <!-- Edit tools group and find / replace (1.0.17) -->
+    <string name="edit_tools">Edit</string>
+    <string name="find">Find</string>
+    <string name="find_replace">Find &amp; Replace</string>
+    <string name="find_hint">Find</string>
+    <string name="replace_hint">Replace with</string>
+    <string name="replace_one">Replace</string>
+    <string name="replace_all">All</string>
+    <string name="match_case">Match case</string>
+    <string name="find_previous">Previous</string>
+    <string name="find_next">Next</string>
+    <string name="no_results">No results</string>
+    <string name="match_count">%1$d of %2$d</string>
+
+    <!-- Per-language templates (1.0.17) -->
+    <string name="save_as_template">Save as template</string>
+    <string name="template_saved">Template saved for %1$s</string>
+    <string name="templates">Templates</string>
+    <string name="templates_desc">Starter content used when you create a new file of each language.</string>
+    <string name="template_reset">Reset to default</string>
+    <string name="template_edit">Edit template</string>
+
+    <!-- Help topics for 1.0.17 features -->
+    <string name="help_edit_group_title">Edit menu</string>
+    <string name="help_edit_group_body">The Edit button groups Undo, Redo, Find, Find &amp; Replace, Cut, Copy, Paste, Select All, Format Document and Toggle LSP in one menu. Undo and Redo are greyed out when there is nothing to undo or redo.</string>
+    <string name="help_find_title">Find and replace</string>
+    <string name="help_find_body">Open Find (or Find &amp; Replace) from the Edit menu. Move between matches with the up and down arrows; the counter shows the current one. \"Aa\" toggles case sensitivity. In replace mode you can change one match or all at once.</string>
+    <string name="help_unsaved_title">Unsaved changes</string>
+    <string name="help_unsaved_body">A tab whose name starts with \"*\" has edits that were not saved yet. Save the file and the asterisk disappears. If the file changes outside the editor, for example in the terminal, the tab shows the new text; with unsaved edits, the app asks which text should stay.</string>
+    <!-- File safety: unsaved tabs, deleting, opening, names, formatting -->
+    <string name="save_failed">Could not save %1$s.</string>
+    <string name="format_not_installed">%1$s is not installed. Install it in the terminal: apt install %2$s</string>
+    <string name="file_too_large">%1$s is too large to open in the editor (limit: %2$s).</string>
+    <string name="file_binary">%1$s is a binary file and can\'t be edited as text.</string>
+    <string name="invalid_file_name">Invalid name: it can\'t contain \"/\" or be \".\" or \"..\".</string>
+    <string name="file_exists">%1$s already exists.</string>
+    <string name="install_notification_channel">Package installs</string>
+    <string name="install_notification_title">Installing packages</string>
+    <string name="install_notification_text">The install keeps going while you use other apps.</string>
+    <string name="file_exists_replace">%1$s already exists. Tap Replace to overwrite it.</string>
+    <string name="saved_as_unique">%1$s already existed, so this file was saved as %2$s.</string>
+    <string name="saved_as_utf8">%1$s now has characters that its encoding (%2$s) cannot store, so it was saved as UTF-8.</string>
+    <string name="run_no_runner">%1$s is plain text: there is nothing to run.</string>
+    <string name="unsaved_close_title">Save changes to %1$s?</string>
+    <string name="unsaved_close_body">If you close it without saving, your changes will be lost.</string>
+    <string name="unsaved_discard">Don\'t save</string>
+    <string name="disk_reloaded">%1$s changed outside the editor: showing the file\'s current text.</string>
+    <string name="disk_conflict_title">%1$s changed outside the editor</string>
+    <string name="disk_conflict_body">Something else, such as a command in the terminal, changed this file, and the tab has unsaved edits. Nothing was saved. Which text should stay? If you load the file, Undo brings your edits back.</string>
+    <string name="disk_conflict_load">Load the file</string>
+    <string name="disk_conflict_keep">Keep my edits</string>
+    <string name="delete_confirm_title">Delete %1$s?</string>
+    <string name="delete_confirm_file">The file will be permanently deleted. This can\'t be undone.</string>
+    <string name="delete_confirm_folder">The folder and everything in it will be permanently deleted. This can\'t be undone.</string>
+    <string name="help_templates_title">Language templates</string>
+    <string name="help_templates_body">Every new file starts from a template. Save the current file as the template for its language from the tab menu, or edit the templates for C, C++, JavaScript and Python in Settings › Templates. \"Reset to default\" restores the built-in Hello World.</string>
+    <!-- Code folding (1.0.18) -->
+    <string name="help_folding_title">Code folding</string>
+    <string name="help_folding_body">In every language (by its braces, Python by its colons, the others by indentation), tap ▾ next to a line number to fold a block (function, class, if, loop…) into \"…\"; tap ▸ or the \"…\" to open it again. Line numbers skip the hidden lines. A fold opens by itself when the cursor, a search result or an edit reaches inside it, and the arrow keys step over it. Turn it off in Settings › Code Folding.</string>
+    <string name="help_brackets_title">Matching brackets</string>
+    <string name="help_brackets_body">Put the cursor next to a bracket — ( ) [ ] { } — and it and its partner are highlighted, so you can see where a block begins and ends. Brackets inside strings and comments are ignored. Turn it off in Settings › Bracket Matching.</string>
+    <string name="recovery_title">Slayer recovered</string>
+    <string name="recovery_body_tabs">The app did not close properly last time (it crashed or froze). To keep it from happening again, it reopened without the editor tabs. Your settings and the Debian environment were kept, and saved files are still in their folders.</string>
+    <string name="recovery_body_reset">The app failed again after a recovery, so its interface settings were reset. Compilers, languages, LSP, build groups and the Debian environment were kept.</string>
+    <string name="recovery_body_saved">Unsaved changes were written to %1$s.</string>
+    <string name="recovery_body_report">A diagnostic report (no file contents) was saved on this device. Tap Send report to email it to the developer: it helps fix the cause.</string>
+    <string name="recovery_share_report">Send report</string>
+    <string name="recovery_ok">OK</string>
+    <string name="shortcut_safe_start">Safe start</string>
+    <string name="shortcut_safe_start_long">Safe start (without tabs)</string>
+    <string name="help_tip_safe_title">Safe start</string>
+    <string name="help_tip_safe_body">If the app ever opens to a black screen, close it and long-press its icon › Safe start: it opens without the editor tabs, keeping your settings and the Debian environment (unsaved changes go to the recovered folder). After a crash or freeze this happens on its own. No need to clear the app\'s storage. The diagnostic report can also be sent later from About.</string>
+    <string name="share_folder_zip">Share (.zip)</string>
+    <string name="about_report_title">Diagnostic report</string>
+    <string name="about_report_text">The app saved a report of a crash or freeze on this device (no file contents). Sending it to the developer by email helps fix the cause.</string>
+    <string name="licenses_title">Open source licenses</string>
+    <string name="licenses_intro">Slayer Editor uses these open source components. Each one belongs to its authors and comes with no warranty. The programs you install in Debian have their own licenses, in /usr/share/doc.</string>
+    <string name="licenses_proot">A separate program that runs Debian without root. The x86_64 version was modified on December 30, 2026 to install Debian on Android 8. The complete source code, the changes and the build script are public.</string>
+    <string name="licenses_proot_library">Library used by PRoot, unmodified. Its source code is with PRoot\'s.</string>
+    <string name="licenses_xterm">Shows the terminal. Includes a copy converted for old WebViews.</string>
+    <string name="licenses_google">Google libraries for the review request. They are not open source: Google\'s terms apply. The notices of the open source parts inside them are here.</string>
+    <string name="licenses_read">Read the license</string>
+    <string name="licenses_source">Source code</string>
+    <string name="licenses_google_terms">Google\'s terms</string>
+    <string name="recovery_body_safe_start">You chose Safe start: the app opened without the editor tabs. Your settings and the Debian environment were kept, and saved files are still in their folders.</string>
+    <string name="recovery_body_reset_all">The app kept failing, so all its saved settings were reset (a backup was kept on this device). The Debian environment and your files were kept.</string>
+    <string name="invalid_folder">This folder is outside the Linux environment.</string>
+    <string name="invalid_project_dir">Choose a folder of your own, such as /root/projects: not /, a system folder (/usr, /etc…) or outside Linux.</string>
+    <string name="terminal_busy">A program is running in the terminal. Finish it (Stop) or use another terminal tab.</string>
+    <string name="reset_linux_configs_confirm">Tap again to overwrite ~/.bashrc, /etc/hosts and the apt sources (the old ones are kept as .bak)</string>
+    <string name="reset_linux_configs_done">Linux configuration files restored (the old ones are saved as .bak).</string>
+    <string name="term_error_no_space">Not enough free space: the Linux environment needs %1$d MB, %2$d MB are free.</string>
+    <string name="term_mirror_trying">Mirror %1$d/%2$d: %3$s</string>
+    <string name="term_mirror_downloading">Downloading from %1$s…</string>
+    <string name="term_mirror_unavailable">Mirror %1$s unavailable, trying the next one…</string>
+    <string name="term_server_retry">No answer from %1$s, trying again (%2$d/%3$d)…</string>
+    <string name="term_checksum_mismatch">The download does not match its checksum; discarding it…</string>
+    <string name="run_ts_needs_tool">TypeScript needs tsx or ts-node to run. In the terminal: npm install -g tsx</string>
+    <string name="rename_failed">Could not rename %1$s.</string>
+    <string name="share_failed">Could not share %1$s.</string>
+    <string name="link_no_browser">No app on this device can open this link.</string>
+    <string name="term_lsp_timeout">The install took too long and was stopped.</string>
+</resources>
