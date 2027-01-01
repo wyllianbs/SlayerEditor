@@ -34,7 +34,7 @@ The main parts are in `app/src/main`:
 | Languages and command guard | `assets/install_compilers.sh`, `assets/slayer_guard.sh` |
 | PRoot and its libraries, prebuilt | `jniLibs/` |
 
-The source code of PRoot, the patch for `x86_64` and the build script are in [slayer-editor-proot](https://github.com/wyllianbs/slayer-editor-proot/tree/app-5.0.3).
+The source code of PRoot, the patch for `x86_64` and the build script are in [slayer-editor-proot](https://github.com/wyllianbs/slayer-editor-proot/tree/app-5.0.3). The folder `tools/proot` has a copy of the patch and the script that builds the binaries in place.
 
 ## Building
 
@@ -48,6 +48,12 @@ cd SlayerEditor
 ```
 
 A few tests are skipped here, because they check internal development files that are not in this repository.
+
+The test battery installs the debug build on Android emulators and checks it on each one, from the installation of Debian to the Run button:
+
+```bash
+tools/smoke/run-matrix.sh <AVD name> ...
+```
 
 ## Limitations
 
@@ -63,6 +69,7 @@ Third-party components keep their own licenses, whose texts are in [`app/src/mai
 | Component | License |
 |---|---|
 | PRoot 5.1.107.107 (Termux, commit `38186ea`); the `x86_64` version was modified on December 30, 2026 | GPL-2.0-or-later |
+| Patch for PRoot, in `tools/proot` | GPL-2.0-or-later |
 | talloc 2.4.3 | LGPL-3.0-or-later |
 | libandroid-shmem 0.7 | BSD-3-Clause |
 | xterm.js 5.5.0 | MIT |
